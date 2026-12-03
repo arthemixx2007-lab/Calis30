@@ -77,7 +77,7 @@ body.body-home .hero h1 {
 
 .purpose-options {
   display: grid;
-  gap: 7px;
+  gap: 5px;
   margin: 0;
   padding: 0;
   border: 0;
@@ -86,7 +86,7 @@ body.body-home .hero h1 {
 
 .purpose-options legend {
   width: 100%;
-  padding: 0 0 12px;
+  padding: 0 0 8px;
   color: var(--white);
   font-size: 20px;
   font-weight: 750;
@@ -229,4 +229,8 @@ html {
     margin-bottom: 12px;
     padding-bottom: 10px;
   }
+}
+
+.purpose-options .body-help {
+  margin: -4px 0 3px;
 }

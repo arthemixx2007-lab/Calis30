@@ -8,8 +8,8 @@ Aplicativo web instalável para acompanhar um plano de calistenia de 30 dias. In
 - Guia **Execuções** com sete movimentos: polichinelo, flexão, agachamento, abdominal curto, ponte de glúteos, elevação em W e prancha.
 - Demonstrações com manequins cinza em imagens de início e fim, animadas em sequência, além de dicas de técnica, erros comuns, músculos principais e adaptações para iniciantes.
 - Aba **Corpo** com cálculo do IMC e interpretação por idade (18–99 anos), além de medidas opcionais de cintura, quadril, bíceps e busto/tórax, com registros locais.
-- O aplicativo abre em **Corpo**. Ao salvar as medidas, a pessoa pode escolher um propósito, ou ir direto à escolha sem se medir. Cada objetivo destaca três movimentos do plano e permite abrir o guia ou começar a sessão. A preferência por movimento sem salto adapta o polichinelo.
-- O propósito orienta a ordem dos sete exercícios. Séries e histórico continuam vinculados ao movimento original. O IMC fornece contexto, e o usuário pode mudar seu objetivo a qualquer momento em **Corpo → Meu propósito**.
+- O aplicativo abre em **Corpo**. Ao salvar as medidas, a pessoa pode escolher um ou mais objetivos, ou ir direto à escolha sem se medir. As escolhas combinam os movimentos sugeridos, sem duplicar exercícios e permite abrir o guia ou começar a sessão. A preferência por movimento sem salto adapta o polichinelo.
+- Os objetivos escolhidos orientam a ordem dos sete exercícios. Séries e histórico continuam vinculados ao movimento original. O IMC fornece contexto, e o usuário pode mudar seu objetivo a qualquer momento em **Corpo → Meu propósito**.
 - Histórico, metas, gráficos, exportação CSV, backup e restauração JSON.
 - PWA instalável e cache offline. Os dados do treino ficam no armazenamento local do aparelho.
 

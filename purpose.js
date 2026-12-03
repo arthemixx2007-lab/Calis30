@@ -50,14 +50,27 @@ const trainingPurposes = new Map([
 
 function getPurposePlan() {
   const selection = state.trainingPurpose;
-  if (!selection || !trainingPurposes.has(selection.key)) return null;
-  const purpose = trainingPurposes.get(selection.key);
+  if (!selection) return null;
+  // Older backups store a single key. Read it as one selected objective.
+  const savedKeys = Array.isArray(selection.keys) ? selection.keys : [selection.key];
+  const keys = [...new Set(savedKeys)].filter(key => trainingPurposes.has(key));
+  if (!keys.length) return null;
+  const purposes = keys.map(key => trainingPurposes.get(key));
+  const movements = new Map();
+  for (const purpose of purposes) {
+    for (const [index, reason] of purpose.movements) {
+      if (!movements.has(index)) movements.set(index, reason);
+    }
+  }
+  const introduction = purposes.length === 1 ? purposes[0].introduction :
+    'Estes movimentos combinam os objetivos que você escolheu.' +
+    (keys.includes('weight') ? ' A redução de gordura acontece no corpo como um todo.' : '');
   return {
-    key: selection.key,
-    label: purpose.label,
-    introduction: purpose.introduction,
-    movements: purpose.movements,
-    exercises: purpose.movements.map(([index]) => index),
+    keys,
+    label: purposes.map(purpose => purpose.label).join(' · '),
+    introduction,
+    movements: [...movements],
+    exercises: [...movements.keys()],
     noJumps: selection.noJumps === true
   };
 }
@@ -73,11 +86,12 @@ function purposeView(edit = false, notice = '') {
     panel.innerHTML = `
       <p class="purpose-notice" role="status"></p>
       <form class="card purpose-form" id="purposeForm">
-        <fieldset class="purpose-options">
+        <fieldset class="purpose-options" aria-describedby="purposeHint">
           <legend>O que você quer conquistar com a calistenia?</legend>
+          <p id="purposeHint" class="body-help">Marque um ou mais objetivos.</p>
           ${Array.from(trainingPurposes, ([key, purpose]) => `
             <label class="purpose-option">
-              <input type="radio" name="purpose" value="${key}" required ${plan?.key === key ? 'checked' : ''}>
+              <input type="checkbox" name="purpose" value="${key}" ${plan?.keys.includes(key) ? 'checked' : ''}>
               <span>${purpose.label}</span>
             </label>`).join('')}
         </fieldset>
@@ -93,16 +107,22 @@ function purposeView(edit = false, notice = '') {
 
     panel.querySelector('.purpose-notice').textContent = notice;
     const form = $('purposeForm');
+    const firstChoice = form.querySelector('input[name="purpose"]');
+    form.onchange = () => firstChoice.setCustomValidity('');
     form.onsubmit = event => {
       event.preventDefault();
-      const key = form.elements.namedItem('purpose').value;
-      if (!trainingPurposes.has(key)) return;
-      state.trainingPurpose = {key, noJumps: form.elements.namedItem('noJumps').checked};
+      const keys = Array.from(form.querySelectorAll('input[name="purpose"]:checked'), input => input.value);
+      if (!keys.length) {
+        firstChoice.setCustomValidity('Marque pelo menos um objetivo.');
+        firstChoice.reportValidity();
+        return;
+      }
+      state.trainingPurpose = {keys, noJumps: form.elements.namedItem('noJumps').checked};
       firstOpen();
       loadSet();
       msg = '';
       save();
-      openBodyPanel('purpose', storageOK ? 'Propósito salvo no aparelho.' : 'O propósito ficará disponível só nesta sessão. Exporte um backup para guardá-lo.');
+      openBodyPanel('purpose', storageOK ? 'Objetivos salvos no aparelho.' : 'Objetivos disponíveis nesta sessão. Exporte um backup para guardá-los.');
     };
     if (plan) {
       $('cancelPurpose').onclick = () => openBodyPanel('purpose');
@@ -111,11 +131,11 @@ function purposeView(edit = false, notice = '') {
     return;
   }
 
-  const context = bodyBmiContext(ensureBodyProfile(), plan.key === 'weight');
+  const context = bodyBmiContext(ensureBodyProfile(), plan.keys.includes('weight'));
   panel.innerHTML = `
     <p class="purpose-notice" role="status"></p>
     <section class="card purpose-plan" aria-labelledby="purposeTitle">
-      <small>Seu propósito</small>
+      <small>Seus objetivos</small>
       <h3 id="purposeTitle">${plan.label}</h3>
       <p>${plan.introduction}</p>
       ${plan.noJumps ? '<p class="purpose-context">Preferência salva · sem saltos</p>' : ''}
@@ -132,7 +152,7 @@ function purposeView(edit = false, notice = '') {
       ${context ? '<p class="purpose-context" id="purposeBodyContext"></p>' : ''}
       <div class="purpose-actions">
         <button type="button" class="primary" id="startPurpose">Ir para o treino</button>
-        <button type="button" id="editPurpose">Alterar propósito</button>
+        <button type="button" id="editPurpose">Alterar objetivos</button>
       </div>
     </section>`;
   panel.querySelector('.purpose-notice').textContent = notice;
