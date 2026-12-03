@@ -11,6 +11,7 @@ Aplicativo web instalável para acompanhar um plano de calistenia de 30 dias. In
 - O aplicativo abre em **Corpo**. Ao salvar as medidas, a pessoa pode escolher um ou mais objetivos, ou ir direto à escolha sem se medir. As escolhas combinam os movimentos sugeridos, sem duplicar exercícios e permite abrir o guia ou começar a sessão. A preferência por movimento sem salto adapta o polichinelo.
 - Os objetivos escolhidos orientam a ordem dos sete exercícios. Séries e histórico continuam vinculados ao movimento original. O IMC fornece contexto, e o usuário pode mudar seu objetivo a qualquer momento em **Corpo → Meu propósito**.
 - Temas personalizáveis, perfil local com recordes e criação de imagens de treino ou evolução para Stories e feed.
+- Níveis Iniciante, Intermediário e Avançado com variações e metas distintas. Veja [as notas de pesquisa](PESQUISA-NIVEIS.md), que distinguem as referências já conferidas das pendentes.
 - Histórico, metas, gráficos, exportação CSV, backup e restauração JSON.
 - PWA instalável e cache offline. Os dados do treino ficam no armazenamento local do aparelho.
 

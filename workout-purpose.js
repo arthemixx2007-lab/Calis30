@@ -54,18 +54,19 @@ function openExerciseGuide(index) {
 
 function exerciseGuideCard(exercise, index) {
   const guide = G[index];
-  const noJump = index === 0 && getPurposePlan()?.noJumps;
   const title = workoutExercise(index)[0];
+  const noJump = index === 0 && (getPurposePlan()?.noJumps || title === 'Polichinelo sem salto');
+  const hasMatchingDemo = title === BASE[index][0];
   const demonstration = noJump
     ? `<p class="beginner">Dê um passo para a direita e junte os pés. Repita para a esquerda, mantendo sempre um pé no chão.</p>
        <details><summary>Comparar com a versão com salto</summary>${art(index)}</details>`
-    : art(index);
-  const cue = noJump ? workoutExercise(0)[3] : guide.how;
+    : (hasMatchingDemo ? art(index) : '<p class="guide-copy">Esta variação ainda não tem demonstração visual.</p>');
+  const cue = noJump || !hasMatchingDemo ? workoutExercise(index)[3] : guide.how;
   return `<article class="card guide-ex" data-guide-index="${index}" data-category="${guide.type}">
     <details><summary><span><span class="guide-name">${title}</span><br><span class="guide-muscles">${guide.mus}</span></span></summary>
       ${demonstration}<p class="guide-copy"><b>Como fazer:</b> ${cue}</p>
-      <div class="guide-grid"><div class="guide-box"><h4>Erros comuns</h4><p>${noJump ? 'Acelerar a ponto de perder o equilíbrio ou dar pequenos saltos ao trocar de lado.' : guide.bad}</p></div>
-        <div class="guide-box"><h4>Dica</h4><p>${noJump ? 'Dê passos curtos e escolha um ritmo confortável.' : guide.key}</p></div></div>
-      <div class="beginner"><b>Variação iniciante:</b> ${noJump ? 'Comece apenas com os passos. Acrescente os braços quando se sentir confortável.' : guide.easy}</div>
+      <div class="guide-grid"><div class="guide-box"><h4>Erros comuns</h4><p>${noJump ? 'Acelerar a ponto de perder o equilíbrio ou dar pequenos saltos ao trocar de lado.' : hasMatchingDemo ? guide.bad : 'Não force a amplitude nem sacrifique o controle para completar as repetições.'}</p></div>
+        <div class="guide-box"><h4>Dica</h4><p>${noJump ? 'Dê passos curtos e escolha um ritmo confortável.' : hasMatchingDemo ? guide.key : 'Se a versão estiver difícil, selecione um nível mais leve.'}</p></div></div>
+      <div class="beginner"><b>Variação iniciante:</b> ${noJump ? 'Comece apenas com os passos. Acrescente os braços quando se sentir confortável.' : hasMatchingDemo ? guide.easy : 'Veja o nível Iniciante para uma alternativa mais simples.'}</div>
     </details></article>`;
 }
