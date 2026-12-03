@@ -1,6 +1,6 @@
 # Fontes das imagens do guia
 
-O guia inclui arquivos selecionados de Open Exercise Illustrations, Forge Motion e desenhos esquemáticos originais do Calis30.
+O guia inclui arquivos selecionados de Open Exercise Illustrations, Forge Motion e animações 3D originais do Calis30.
 
 - Repositório de origem: https://github.com/hitmanrepo/open-exercise-illustrations
 - Licença declarada pelo autor: CC0 1.0 Universal, domínio público. Cópia no pacote: `LICENSE-CC0-1.0.txt`.
@@ -50,3 +50,8 @@ Open Exercise Illustrations, CC0 1.0 Universal. https://github.com/hitmanrepo/op
 | `donkey` | `glute_kickback_m` |
 | `singlebridge` | `glute_bridge_single_m` |
 | `plank` | `plank_m` |
+
+
+## Manequim 3D original: Calis30
+
+As demais 49 variações usam quadros renderizados a partir de volumes 3D, com poses próprias para cada ID, sem usar uma animação genérica para exercícios diferentes. O modelo mostra o movimento e o apoio indicado nas instruções. Em isometrias, a preparação é animada e a postura de trabalho se mantém estável. O código-fonte dos renders está em `tools/motion`.
