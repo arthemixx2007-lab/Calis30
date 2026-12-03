@@ -18,7 +18,7 @@ Para testar localmente, sirva esta pasta por HTTP (por exemplo, `python3 -m http
 
 ## Animações e licenças
 
-As imagens de exercício vêm do conjunto [Open Exercise Illustrations](https://github.com/hitmanrepo/open-exercise-illustrations), declarado CC0 1.0 Universal. O conjunto identifica 415 exercícios e oferece imagens de início/fim. O Calis30 usa sete pares de imagens e uma imagem estática para prancha; as poses são alternadas por CSS. Uma cópia do texto de licença acompanha o pacote em `LICENSE-CC0-1.0.txt`. A atribuição não é exigida pela CC0, mas é fornecida aqui como crédito. O Calis30 não adota uma licença de redistribuição para o código do aplicativo. A licença CC0 indicada aqui cobre as imagens da fonte acima.
+As imagens de exercício vêm do conjunto [Open Exercise Illustrations](https://github.com/hitmanrepo/open-exercise-illustrations), declarado CC0 1.0 Universal. O conjunto identifica 415 exercícios e oferece imagens de início/fim. O Calis30 usa sete pares de imagens e uma imagem estática para prancha; as poses são alternadas por CSS. Uma cópia do texto de licença acompanha o pacote em `LICENSE-CC0-1.0.txt`. A atribuição não é exigida pela CC0, mas é fornecida aqui como crédito. A licença CC0 cobre só essas imagens; o código do app segue a licença MIT.
 
 ## Privacidade
 
