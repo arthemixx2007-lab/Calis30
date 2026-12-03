@@ -1,0 +1,21 @@
+
+/* Level da conta: XP calculado do histórico, nada novo é salvo. */
+.xp-top{display:flex;align-items:center;gap:14px}.xp-badge{flex:none;width:64px;height:64px;border-radius:16px;background:var(--green);color:var(--on);display:grid;place-items:center;text-align:center;line-height:1}.xp-badge small{display:block;font-size:10px;font-weight:800;letter-spacing:1px;color:inherit;opacity:.8}.xp-badge b{font-size:28px;letter-spacing:-1px}
+.xp-rules{margin:12px 0 0;padding:0;list-style:none;font-size:12px;color:var(--muted)}.xp-rules li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.xp-rules li:last-child{border:0}.xp-rules b{color:var(--white);font-variant-numeric:tabular-nums}
+.xp-log{font-size:12px;margin-top:10px}.xp-log div{display:flex;justify-content:space-between;gap:8px;padding:5px 0}
+
+/* Acervo na aba Execuções */
+.lib-head{margin:26px 0 8px}.lib-filters{display:flex;gap:6px;overflow:auto;padding-bottom:8px;scrollbar-width:none}.lib-filters button{white-space:nowrap;min-height:36px;padding:6px 11px;font-size:12px}
+.lib-item{border-bottom:1px solid var(--line);padding:12px 0}.lib-item:last-child{border:0}.lib-item summary{display:flex;justify-content:space-between;gap:10px;cursor:pointer;list-style:none}.lib-item summary::-webkit-details-marker{display:none}.lib-item p{font-size:13px;color:var(--muted);margin:8px 0 0}.lib-item p b{color:var(--white)}.lib-d{flex:none;font-size:11px;color:var(--green);font-weight:700}.lib-now{display:inline-block;white-space:nowrap;font-size:11px;color:var(--on);background:var(--green);border-radius:6px;padding:1px 6px;margin-left:6px}
+/* Transições de tela */
+@keyframes c30-in{from{opacity:0;transform:translateX(var(--dx,0)) translateY(var(--dy,8px))}to{opacity:1;transform:none}}
+@keyframes c30-fade{from{opacity:0}to{opacity:1}}
+@keyframes c30-pop{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+#view.c30-enter{animation:c30-in .32s cubic-bezier(.2,.8,.2,1) both}
+#view.c30-swap{animation:c30-fade .2s ease-out both}
+dialog[open]{animation:c30-pop .26s cubic-bezier(.2,.8,.2,1) both}dialog[open]::backdrop{animation:c30-fade .26s ease-out both}
+.card{transition:border-color .2s}.nav button{transition:background .2s,color .2s,transform .12s}button:active:not(:disabled){transform:scale(.97)}
+details[open]>*:not(summary){animation:c30-fade .25s ease-out both}
+@media(prefers-reduced-motion:reduce){#view.c30-enter,#view.c30-swap,dialog[open],dialog[open]::backdrop,details[open]>*:not(summary){animation:none}button:active:not(:disabled){transform:none}}
+
+.langsel{max-width:8em;width:auto;font-size:12px;padding:6px}#chartVariant{margin:6px 0}

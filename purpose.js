@@ -76,7 +76,7 @@ function getPurposePlan() {
 }
 
 function purposeExerciseName(index, plan) {
-  return index === 0 && plan.noJumps ? 'Polichinelo sem salto' : E[index][0];
+  return workoutExercise(index)[0];
 }
 
 function purposeView(edit = false, notice = '') {
@@ -117,7 +117,9 @@ function purposeView(edit = false, notice = '') {
         firstChoice.reportValidity();
         return;
       }
+      if (!hasActiveWorkout()) state.picks = {};
       state.trainingPurpose = {keys, noJumps: form.elements.namedItem('noJumps').checked};
+      build();
       firstOpen();
       loadSet();
       msg = '';
@@ -142,9 +144,10 @@ function purposeView(edit = false, notice = '') {
       <ol class="purpose-recommendations" aria-label="Exercícios sugeridos">
         ${plan.movements.map(([index, reason]) => {
           const name = purposeExerciseName(index, plan);
+          const selected = exerciseById(workoutExercise(index)[4], index);
           return `<li class="purpose-exercise">
             <h4>${name}</h4>
-            <p class="purpose-reason">${index === 0 && plan.noJumps ? 'Alterne passos para os lados enquanto eleva os braços, mantendo sempre um pé no chão. Esse movimento trabalha o fôlego.' : reason}</p>
+            <p class="purpose-reason">${selected?.how || (index === 0 && plan.noJumps ? workoutExercise(index)[3] : reason)}</p>
             <button type="button" data-purpose-guide="${index}" aria-label="Ver execução de ${name}">Ver execução</button>
           </li>`;
         }).join('')}

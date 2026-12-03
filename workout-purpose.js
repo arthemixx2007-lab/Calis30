@@ -6,6 +6,7 @@ function workoutOrder() {
 }
 
 function workoutExercise(index) {
+  if (typeof planWorkout === 'function') return E[index];
   const plan = getPurposePlan();
   const [name, muscles, targets, cue] = E[index];
   if (index === 0 && plan?.noJumps) {
@@ -56,6 +57,8 @@ function exerciseGuideCard(exercise, index) {
   const guide = G[index];
   const title = workoutExercise(index)[0];
   const noJump = index === 0 && (getPurposePlan()?.noJumps || title === 'Polichinelo sem salto');
+  const item = exerciseById(workoutExercise(index)[4], index);
+  if (item) return `<article class="card guide-ex" data-guide-index="${index}" data-category="${guide.type}"><details><summary><span><span class="guide-name">${item.name}</span><br><span class="guide-muscles">${item.mus}</span></span></summary>${exerciseAnimation(item)}<p class="guide-copy"><b>Como fazer:</b> ${item.how}</p><p class="guide-copy"><b>Mais fácil:</b> ${item.easy}</p></details></article>`;
   const hasMatchingDemo = title === BASE[index][0];
   const demonstration = noJump
     ? `<p class="beginner">Dê um passo para a direita e junte os pés. Repita para a esquerda, mantendo sempre um pé no chão.</p>
