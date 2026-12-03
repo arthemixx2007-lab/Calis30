@@ -10,6 +10,7 @@ Aplicativo web instalável para acompanhar um plano de calistenia de 30 dias. In
 - Aba **Corpo** com cálculo do IMC e interpretação por idade (18–99 anos), além de medidas opcionais de cintura, quadril, bíceps e busto/tórax, com registros locais.
 - O aplicativo abre em **Corpo**. Ao salvar as medidas, a pessoa pode escolher um ou mais objetivos, ou ir direto à escolha sem se medir. As escolhas combinam os movimentos sugeridos, sem duplicar exercícios e permite abrir o guia ou começar a sessão. A preferência por movimento sem salto adapta o polichinelo.
 - Os objetivos escolhidos orientam a ordem dos sete exercícios. Séries e histórico continuam vinculados ao movimento original. O IMC fornece contexto, e o usuário pode mudar seu objetivo a qualquer momento em **Corpo → Meu propósito**.
+- Temas personalizáveis, perfil local com recordes e criação de imagens de treino ou evolução para Stories e feed.
 - Histórico, metas, gráficos, exportação CSV, backup e restauração JSON.
 - PWA instalável e cache offline. Os dados do treino ficam no armazenamento local do aparelho.
 
@@ -24,6 +25,8 @@ Para testar localmente, sirva esta pasta por HTTP (por exemplo, `python3 -m http
 As imagens de exercício vêm do conjunto [Open Exercise Illustrations](https://github.com/hitmanrepo/open-exercise-illustrations), declarado CC0 1.0 Universal. O conjunto identifica 415 exercícios e oferece imagens de início/fim. O Calis30 usa seis pares de imagens e uma imagem estática para prancha; as poses são alternadas por CSS. Uma cópia do texto de licença acompanha o pacote em `LICENSE-CC0-1.0.txt`. A atribuição não é exigida pela CC0, mas é fornecida aqui como crédito. O README e o código deste app são licenciados separadamente sob MIT; a licença MIT não se aplica às imagens.
 
 ## Privacidade
+
+O nome, a bio e a foto do perfil ficam no navegador. As imagens de posts são geradas no aparelho e só são compartilhadas quando a pessoa usa o botão de compartilhar.
 
 O histórico, as preferências de treino, o IMC e as medidas ficam no `localStorage` do navegador e não são enviados a um servidor. O backup JSON da aba Evolução inclui esses dados; use-o antes de limpar o navegador ou trocar de aparelho.
 
