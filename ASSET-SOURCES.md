@@ -1,6 +1,6 @@
 # Fontes das imagens do guia
 
-O guia inclui apenas os arquivos necessários do conjunto Open Exercise Illustrations.
+O guia inclui arquivos selecionados de Open Exercise Illustrations, Forge Motion e desenhos esquemáticos originais do Calis30.
 
 - Repositório de origem: https://github.com/hitmanrepo/open-exercise-illustrations
 - Licença declarada pelo autor: CC0 1.0 Universal, domínio público. Cópia no pacote: `LICENSE-CC0-1.0.txt`.
@@ -23,3 +23,30 @@ O guia inclui apenas os arquivos necessários do conjunto Open Exercise Illustra
 ## Atribuição sugerida
 
 Open Exercise Illustrations, CC0 1.0 Universal. https://github.com/hitmanrepo/open-exercise-illustrations
+
+
+## Manequins 3D: Forge Motion
+
+- Repositório e declaração CC0: https://github.com/Dante3750/forge-motion
+- Quadros de origem: branch `media`, pasta `v3`, variante `_m`.
+- Adaptações: tons de cinza, ajuste de cadência e quadros intermediários; as isometrias usam um quadro fixo. A ponte com pausa mantém a posição do topo por mais dois segundos.
+- As cenas são demonstrações visuais, não uma avaliação de técnica. Variantes que não batem com o catálogo não foram substituídas por movimentos parecidos.
+
+| ID Calis30 | Movimento de origem |
+| --- | --- |
+| `jack` | `jumping_jack_m` |
+| `pushup` | `pushup_m` |
+| `squat` | `squat_bw_m` |
+| `squatjump` | `jump_squat_m` |
+| `inclinepush` | `pushup_incline_m` |
+| `kneepush` | `pushup_knee_m` |
+| `benchdip` | `bench_dip_m` |
+| `wallsit` | `wall_sit_m` |
+| `crunch` | `crunch_m` |
+| `reversecrunch` | `reverse_crunch_m` |
+| `legraise` | `leg_raise_m` |
+| `bridge` | `glute_bridge_m` |
+| `pausebridge` | `glute_bridge_m` |
+| `donkey` | `glute_kickback_m` |
+| `singlebridge` | `glute_bridge_single_m` |
+| `plank` | `plank_m` |

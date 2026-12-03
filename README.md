@@ -12,7 +12,7 @@ Aplicativo web instalável para acompanhar um plano de calistenia de 30 dias. In
 - Os objetivos escolhidos orientam a ordem dos sete exercícios. Séries e histórico continuam vinculados ao movimento original. O IMC fornece contexto, e o usuário pode mudar seu objetivo a qualquer momento em **Corpo → Meu propósito**.
 - Temas personalizáveis, perfil local com recordes e criação de imagens de treino ou evolução para Stories e feed.
 - Níveis Iniciante, Intermediário e Avançado com variações e metas distintas. Veja [as notas de pesquisa](PESQUISA-NIVEIS.md), que distinguem as referências já conferidas das pendentes.
-- Catálogo de 65 variações com demonstrações vetoriais esquemáticas, produzidas para o app e disponíveis offline. As animações SVG não são vídeos nem modelos 3D. A evolução compara uma variação por vez; registros antigos sem variação ficam no histórico.
+- Catálogo de 65 variações com demonstrações offline: 16 usam manequins renderizados em 3D (inclusive posturas de isometria), e 49 mantêm os desenhos esquemáticos originais. A evolução compara uma variação por vez; registros antigos sem variação ficam no histórico.
 - XP do treino calculado no aparelho, sem exigir conta. Idiomas: português, inglês, espanhol, japonês e chinês.
 - Histórico, metas, gráficos, exportação CSV, backup e restauração JSON.
 - PWA instalável e cache offline. Os dados do treino ficam no armazenamento local do aparelho.

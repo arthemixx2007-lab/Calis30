@@ -19,3 +19,10 @@ details[open]>*:not(summary){animation:c30-fade .25s ease-out both}
 @media(prefers-reduced-motion:reduce){#view.c30-enter,#view.c30-swap,dialog[open],dialog[open]::backdrop,details[open]>*:not(summary){animation:none}button:active:not(:disabled){transform:none}}
 
 .langsel{max-width:8em;width:auto;font-size:12px;padding:6px}#chartVariant{margin:6px 0}
+
+/* Responsive 3D clips: let the whole body remain visible on narrow phones. */
+.calis-demo-3d{margin:10px 0 8px}
+.calis-demo-3d picture{display:block;border-radius:12px;overflow:hidden;background:#191d24}
+.calis-demo-3d img{display:block;width:100%;height:auto;max-height:360px;object-fit:contain}
+.calis-demo-3d figcaption{font-size:.76rem;margin-top:5px}
+.calis-demo-3d a{color:var(--green)}

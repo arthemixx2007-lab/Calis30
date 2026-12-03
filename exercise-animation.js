@@ -236,7 +236,22 @@
       arm1:[sa,out[3],out[4]], arm2:[sb,out[5],out[6]], leg1:[ha,out[7],out[8]], leg2:[hb,out[9],out[10]]
     };
   }
+  // Exact matches only. Other catalog IDs keep their own schematic.
+  const studio3d = new Set(["jack", "pushup", "squat", "squatjump", "inclinepush", "kneepush", "benchdip", "wallsit", "crunch", "reversecrunch", "legraise", "bridge", "pausebridge", "donkey", "singlebridge", "plank"]);
+  const studioHolds = new Set(['wallsit', 'plank']);
+  function studioDemonstration(exercise) {
+    const id = exercise.id;
+    const base = './assets/motion/' + id;
+    const hold = studioHolds.has(id);
+    const reduced = hold ? '' : '<source media="(prefers-reduced-motion: reduce)" srcset="' + base + '-still.webp">';
+    return '<figure class="calis-demo calis-demo-3d" data-calis-animation="' + id + '">' +
+      '<picture>' + reduced + '<img src="' + base + '.webp" width="360" height="360" ' +
+      'loading="lazy" decoding="async" alt="' + esc(exercise.name) + '"></picture>' +
+      '<figcaption class="muted">' + (hold ? 'Postura em 3D' : 'Demonstração em 3D') +
+      ' · <a href="https://github.com/Dante3750/forge-motion" target="_blank" rel="noreferrer">Forge Motion</a> (CC0)</figcaption></figure>';
+  }
   function exerciseAnimation(exercise) {
+    if (studio3d.has(exercise?.id)) return studioDemonstration(exercise);
     const v = variants[exercise?.id];
     if (!v) return '';
     const {frames, seconds, prop, view, hold} = v;
