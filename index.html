@@ -337,8 +337,8 @@ details[open]>*:not(summary){animation:c30-fade .25s ease-out both}
 <script>
 'use strict';(()=>{
 const DL=['','Iniciante','Intermediário','Avançado'];
-// Fotos reais (free-exercise-db, domínio público): 2 quadros alternando; isometria usa 1 foto parada.
-const REAL='bicycle heeltap benchdip squat revlunge bridge crunch deadbug declinepush legraise squatjump donkey inclinepush tablerowstraight vup skater climber nordic diamond pushup reversecrunch singlebridge superman'.split(' '),STILL=['plank','sideplank'],SAME={pausebridge:'bridge',rkcplank:'plank'},OLD={jack:0,wraise:5,pausew:5,isow:5};
+// Fotos reais (free-exercise-db, domínio público; wger.de, CC-BY-SA, ver CREDITOS-FOTOS.md): 2 quadros alternando; isometria usa 1 foto parada.
+const REAL='bicycle heeltap benchdip squat revlunge bridge crunch deadbug declinepush legraise squatjump donkey inclinepush tablerowstraight vup skater climber nordic diamond pushup reversecrunch singlebridge superman chairsquat stepup pistolbox goodmorning'.split(' '),STILL='plank sideplank plankalt birddog cossack wallsit marchbridge hipthrust highknees bulgarian tablerow'.split(' '),SAME={pausebridge:'bridge',rkcplank:'plank',climberx:'climber',frogpump:'marchbridge'},OLD={jack:0,wraise:5,pausew:5,isow:5};
 window.exMedia=(id,name)=>{let k=SAME[id]||id,b='./assets/exercises/real/'+k+'-';
  if(REAL.includes(k))return `<div class="guide-art ex-real" aria-label="Demonstração do movimento em duas fotos"><img class="pose pose-start" loading="lazy" src="${b}0.jpg" alt="${name}: posição inicial"><img class="pose pose-end" loading="lazy" src="${b}1.jpg" alt="${name}: posição final"></div>`;
  if(STILL.includes(k))return `<div class="guide-art ex-real"><img loading="lazy" src="${b}1.jpg" alt="${name}: posição"></div>`;
