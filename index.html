@@ -249,12 +249,17 @@ window.__postDraw=draw;
 .au-acc{display:grid;gap:10px}.au-acc .row{gap:8px}.au-av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--green);font-weight:700;flex:none}
 .au-sync{font-size:12px;color:var(--muted)}.au-danger{background:none!important;border:0!important;color:#ff8a75;font-size:13px;min-height:0;padding:6px 0;justify-self:start}
 .au-busy{opacity:.6;pointer-events:none}
+.au-skip{display:block;width:100%;margin-top:6px;background:none!important;border:0!important;color:var(--muted);font-size:14px;font-weight:600;min-height:44px}
+#authDlg.au-first{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0;padding:max(28px,env(safe-area-inset-top)) 20px 24px}
+#authDlg.au-first>.row,#authDlg.au-first>#auBody{max-width:420px;margin-inline:auto}
+#authDlg.au-first #auClose{display:none}#authDlg.au-first #auTitle{font-size:30px}
+#authDlg.au-first::before{content:'Calis30.';display:block;max-width:420px;margin:0 auto 28px;font-size:15px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--green)}
 </style>
 <dialog id="authDlg" aria-labelledby="auTitle"><div class="row"><div><h2 id="auTitle" style="margin:0">Entrar</h2><p class="au-sub" id="auSub">Seus treinos ficam salvos na conta.</p></div><button id="auClose" class="themebtn">Fechar</button></div><div id="auBody"></div></dialog>
 <script>
 'use strict';(()=>{
 let cfg,me=null,mode='email',view='login',phoneSent='',resendAt=0,timer=0,resetToken='',sync={at:0,busy:false,err:''};
-const KEYS=['calistenia30-mobile-v1','calis30-perfil','calis30-tema','calis30-idioma'];
+const KEYS=['calistenia30-mobile-v1','calis30-perfil','calis30-tema','calis30-idioma'],SKIP='calis30-semconta';let welcome=false;
 const api=async(u,b)=>{let r;try{r=await fetch(u,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),credentials:'same-origin'}:{credentials:'same-origin'})}catch(e){throw new Error('Sem conexão com o servidor.')}let j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Erro de conexão.');return j};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const dlg=$('authDlg'),msg=(t,ok)=>{let e=$('auErr');if(e){e.className=ok?'au-ok':'au-err';e.textContent=t||''}};
@@ -262,7 +267,7 @@ const G='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24
 const A='<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg>';
 async function boot(){try{cfg=await api('/api/config');me=(await api('/api/me')).user}catch(e){cfg=null}
  let m=/reset=([\w-]+)/.exec(location.hash);if(m&&cfg){resetToken=m[1];history.replaceState(null,'',location.pathname+location.search);open('reset')}
- if(me)pull(false);if(tab==='profile')render()}
+ if(me)pull(false);else if(!resetToken&&!localStorage.getItem(SKIP))open('login',true);if(tab==='profile')render()}
 function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();let s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)})}
 async function done(){me=(await api('/api/me')).user;dlg.close();await pull(true);render()}
 async function google(){try{await loadScript('https://accounts.google.com/gsi/client');window.google.accounts.id.initialize({client_id:cfg.google,callback:async r=>{try{await api('/api/google',{credential:r.credential});done()}catch(e){msg(e.message)}}});window.google.accounts.id.prompt()}catch(e){msg('Não consegui abrir o login do Google.')}}
@@ -285,8 +290,8 @@ function paintSync(){let e=$('auSync');if(!e)return;e.textContent=sync.err?'Cóp
 const fmtPhone=v=>{let d=v.replace(/\D/g,'').slice(0,11);if(d.length<3)return d;if(d.length<7)return`(${d.slice(0,2)}) ${d.slice(2)}`;return`(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`};
 const strength=p=>{let s=0;if(p.length>=8)s++;if(p.length>=12)s++;if(/[a-z]/.test(p)&&/[A-Z]/.test(p))s++;if(/\d/.test(p))s++;if(/[^\w]/.test(p))s++;return Math.min(s,4)};
 const pwField=(id,label,ac,meter)=>`<label for="${id}">${label}</label><div class="au-pw"><input id="${id}" type="password" minlength="8" autocomplete="${ac}" required><button type="button" class="au-eye" data-eye="${id}" aria-label="Mostrar senha">Mostrar</button></div>${meter?'<div class="au-meter" aria-hidden="true"><i id="auMeter"></i></div><small class="muted" id="auHint">Mínimo 8 caracteres.</small>':''}`;
-const TITLES={login:['Entrar','Seus treinos ficam salvos na conta.'],register:['Criar conta','Grátis. O app continua funcionando sem internet.'],forgot:['Trocar senha','Mandamos um link para o seu e-mail.'],reset:['Senha nova','Escolha uma senha com pelo menos 8 caracteres.']};
-function open(v){view=v||'login';phoneSent='';dlg.open||dlg.showModal();form()}
+const TITLES={login:['Bem-vindo ao Calis30','Entre para guardar seus treinos e trocar de celular sem perder nada.'],register:['Criar conta','Grátis. O app continua funcionando sem internet.'],forgot:['Trocar senha','Mandamos um link para o seu e-mail.'],reset:['Senha nova','Escolha uma senha com pelo menos 8 caracteres.']};
+function open(v,first){view=v||'login';phoneSent='';welcome=!!first;dlg.classList.toggle('au-first',welcome);dlg.open||dlg.showModal();form()}
 function form(){let b=$('auBody'),[t,s]=TITLES[view];$('auTitle').textContent=t;$('auSub').textContent=s;let h='';
  if(view==='forgot')h=`<form class="au-form" id="auForm" novalidate><label for="auEmail">E-mail da conta</label><input id="auEmail" type="email" autocomplete="email" required><button class="primary full" type="submit">Enviar link</button></form><div class="au-links"><button type="button" class="au-link" data-v="login">Voltar para entrar</button></div>`;
  else if(view==='reset')h=`<form class="au-form" id="auForm" novalidate>${pwField('auPw','Senha nova','new-password',1)}<button class="primary full" type="submit">Salvar senha e entrar</button></form>`;
@@ -296,7 +301,8 @@ function form(){let b=$('auBody'),[t,s]=TITLES[view];$('auTitle').textContent=t;
 :phoneSent?`<p class="note">Código enviado para ${esc(phoneSent)}.${cfg.smsDev?' Modo de teste: o código aparece no terminal do servidor.':''}</p><label for="auCode">Código de 6 dígitos</label><input id="auCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required><button class="primary full" type="submit">Confirmar</button>`
 :`<label for="auPhone">Celular com DDD</label><input id="auPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 91234-5678" required><button class="primary full" type="submit">Enviar código por SMS</button>`}</form>
 <div class="au-links">${mode==='email'?(view==='register'?'<button type="button" class="au-link" data-v="login">Já tenho conta</button>':'<button type="button" class="au-link" data-v="register">Criar conta</button><button type="button" class="au-link" data-v="forgot">Esqueci a senha</button>'):phoneSent?'<button type="button" class="au-link" id="auBack">Trocar número</button><button type="button" class="au-link" id="auResend"></button>':''}</div>`}
- b.innerHTML=h+'<p class="au-err" id="auErr" role="alert" aria-live="polite"></p>';
+ b.innerHTML=h+'<p class="au-err" id="auErr" role="alert" aria-live="polite"></p>'+(welcome&&view!=='reset'?'<button type="button" class="au-skip" id="auSkip">Continuar sem conta</button>':'');
+ if($('auSkip'))$('auSkip').onclick=()=>{localStorage.setItem(SKIP,'1');dlg.close()};
  if($('auG'))$('auG').onclick=google;if($('auA'))$('auA').onclick=apple;
  b.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{mode=x.dataset.m;form()});
  b.querySelectorAll('[data-v]').forEach(x=>x.onclick=()=>{let em=$('auEmail')?.value;view=x.dataset.v;form();if(em&&$('auEmail'))$('auEmail').value=em});
@@ -332,11 +338,11 @@ else c.innerHTML='<div class="row"><div><h3 style="margin:0">Conta</h3><small>Gu
 let head=document.querySelector('.pf-head');if(head)head.after(c);else $('view').prepend(c);paintSync();
 if($('auIn'))$('auIn').onclick=()=>open('login');
 if($('auPush'))$('auPush').onclick=()=>push(true);
-if($('auOut'))$('auOut').onclick=async()=>{await push(false);try{await api('/api/logout',{})}catch(e){}me=null;sync={at:0,busy:false,err:''};render()};
+if($('auOut'))$('auOut').onclick=async()=>{await push(false);try{await api('/api/logout',{})}catch(e){}me=null;sync={at:0,busy:false,err:''};localStorage.removeItem(SKIP);render()};
 if($('auDel'))$('auDel').onclick=async()=>{if(!confirm('Excluir a conta e a cópia dos treinos no servidor? Os treinos deste aparelho continuam aqui. Não dá para desfazer.'))return;try{await api('/api/me/delete',{});me=null;render()}catch(e){alert(e.message)}}}
 $('auClose').onclick=()=>dlg.close();
 dlg.addEventListener('click',e=>{if(e.target!==dlg)return;let r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()});
-dlg.addEventListener('close',()=>{clearInterval(timer);if(view==='reset')resetToken=''});
+dlg.addEventListener('close',()=>{clearInterval(timer);if(welcome&&!me)localStorage.setItem(SKIP,'1');welcome=false;dlg.classList.remove('au-first');if(view==='reset')resetToken=''});
 const prev=window.afterProfile;window.afterProfile=()=>{if(prev)prev();if(cfg!==undefined)render()};
 boot();
 })();
