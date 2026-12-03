@@ -192,7 +192,7 @@ function prof(){try{return JSON.parse(localStorage.getItem('calis30-perfil')||'{
 function draw(){let[W,H]=SZ[o.size],c=document.createElement('canvas');c.width=W;c.height=H;let x=c.getContext('2d'),bg=css('--bg'),ac=css('--green'),tx=css('--white'),mu=css('--muted');
 if(o.bg==='theme'){x.fillStyle=bg;x.fillRect(0,0,W,H)}else if(o.bg==='photo'&&photo){let s=Math.max(W/photo.width,H/photo.height);x.drawImage(photo,(W-photo.width*s)/2,(H-photo.height*s)/2,photo.width*s,photo.height*s);let g=x.createLinearGradient(0,H*.35,0,H);g.addColorStop(0,'#0000');g.addColorStop(1,'#000c');x.fillStyle=g;x.fillRect(0,0,W,H);tx='#fff';mu='#ffffffcc'}
 const onPhoto=o.bg!=='theme',sh=v=>{x.shadowColor=onPhoto?'#0008':'transparent';x.shadowBlur=v?14:0};
-const T=(s,X,Y,sz,col,w=700,al='left')=>{x.font=`${w} ${sz}px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif`;x.fillStyle=col;x.textAlign=al;sh(1);x.fillText(s,X,Y);sh(0)};
+const T=(s,X,Y,sz,col,w=700,al='left')=>{x.font=`${w} ${sz}px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif`;x.fillStyle=col;x.textAlign=al;sh(1);x.fillText(window.c30t?c30t(s):s,X,Y);sh(0)};
 let p=prof(),Hs=state.history,h=Hs.at(-1),L=LV[(h&&h.level)||state.level],m=80,y;
 // rodapé com marca e usuário
 T('Calis30',m,H-m,46,ac,800);T((p.user?'@'+p.user+' · ':(p.name?p.name+' · ':''))+'Level '+(window.accountLevel?accountLevel():1),W-m,H-m,34,mu,600,'right');
@@ -351,4 +351,23 @@ const baseRender=render;render=function(){let r=baseRender.apply(this,arguments)
  last=tab;return r};
 })();
 </script>
+<script>
+'use strict';(()=>{
+// Arrastar para o lado troca de aba. A tela acompanha o dedo; passou do limite, vai para a aba vizinha.
+const v=$('view'),tabs=()=>[...document.querySelectorAll('[data-tab]')],SKIP='input,select,textarea,canvas,dialog,.lib-filters,.guide-filters,.tablewrap,.ps-opts,[data-noswipe]';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+let x0=0,y0=0,dx=0,mode=null,t0=0;
+document.addEventListener('touchstart',e=>{if(e.touches.length!==1||e.target.closest(SKIP)||!e.target.closest('main'))return mode='off';x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;mode=null;t0=Date.now()},{passive:true});
+document.addEventListener('touchmove',e=>{if(mode==='off')return;let mx=e.touches[0].clientX-x0,my=e.touches[0].clientY-y0;
+ if(!mode){if(Math.abs(mx)<10&&Math.abs(my)<10)return;mode=Math.abs(mx)>Math.abs(my)*1.4?'x':'off';if(mode==='off')return;v.style.transition='none'}
+ let list=tabs(),i=list.findIndex(b=>b.dataset.tab===tab),edge=(mx>0&&i===0)||(mx<0&&i===list.length-1);
+ dx=edge?mx*.25:mx;if(!reduce.matches){v.style.transform=`translateX(${dx*.6}px)`;v.style.opacity=String(1-Math.min(.5,Math.abs(dx)/600))}},{passive:true});
+document.addEventListener('touchend',()=>{if(mode!=='x'){mode=null;return}mode=null;let list=tabs(),i=list.findIndex(b=>b.dataset.tab===tab),fast=Math.abs(dx)>40&&Date.now()-t0<250,go=Math.abs(dx)>window.innerWidth*.28||fast,j=i+(dx<0?1:-1);
+ v.style.transition='transform .22s cubic-bezier(.2,.8,.2,1),opacity .22s';
+ if(go&&list[j]){v.style.transform=`translateX(${dx<0?-60:60}px)`;v.style.opacity='0';setTimeout(()=>{v.style.transition='none';v.style.transform='';v.style.opacity='';list[j].click()},reduce.matches?0:150)}
+ else{v.style.transform='';v.style.opacity=''}});
+})();
+</script>
+<style>.nav button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.nav button:lang(ja),:lang(ja) .nav button{font-size:10px;letter-spacing:-.3px}.langsel{min-height:36px;padding:6px 8px;font-size:12px;border-radius:10px}</style>
+<script src="./i18n.js"></script>
 </body></html>
