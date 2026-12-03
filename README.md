@@ -17,6 +17,10 @@ Aplicativo web instalável para acompanhar um plano de calistenia de 30 dias. In
 - Histórico, metas, gráficos, exportação CSV, backup e restauração JSON.
 - PWA instalável e cache offline. Os dados do treino ficam no armazenamento local do aparelho.
 
+## Conta opcional (piloto)
+
+O login por código no e-mail e a sincronização de treinos estão isolados em teste. Veja [a configuração e os testes do piloto](supabase/README.md).
+
 ## Publicar no Netlify
 
 Este é um site estático: publique o conteúdo desta pasta, sem comando de build e sem diretório de publicação separado. No Netlify, use **Add new site → Deploy manually** e arraste a pasta descompactada. Para atualização, faça novo deploy da pasta completa.

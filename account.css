@@ -1,0 +1,8 @@
+#calisAccountCard { margin-block: 12px; }
+#calisAccountCard h3 { margin: 0 0 6px; }
+#calisAccountCard p { margin-block: 7px; overflow-wrap: anywhere; }
+#calisAccountCard form { display:grid; gap:10px; max-width:32rem; margin:12px 0; }
+#calisAccountCard input { width:100%; min-width:0; }
+#calisAccountCard .account-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+#calisAccountCard .account-actions > button { min-height:44px; white-space:normal; }
+#calisAccountCard .account-status { min-height:1.45em; }
