@@ -118,6 +118,8 @@ function purposeView(edit = false, notice = '') {
         return;
       }
       state.trainingPurpose = {keys, noJumps: form.elements.namedItem('noJumps').checked};
+      state.picks = {};
+      build();
       firstOpen();
       loadSet();
       msg = '';

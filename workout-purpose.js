@@ -8,6 +8,7 @@ function workoutOrder() {
 function workoutExercise(index) {
   const plan = getPurposePlan();
   const [name, muscles, targets, cue] = E[index];
+  if (typeof planWorkout === 'function') return E[index];
   if (index === 0 && plan?.noJumps) {
     return ['Polichinelo sem salto', muscles, targets, 'Dê um passo para o lado enquanto ergue os braços. Junte os pés ao baixar os braços e alterne os lados. Cada abertura conta uma repetição.'];
   }
@@ -35,6 +36,9 @@ function workoutPurposeNote() {
 }
 
 function startPurposeWorkout() {
+  state.picks = {};
+  build();
+  save();
   firstOpen();
   loadSet();
   msg = '';
@@ -55,7 +59,7 @@ function openExerciseGuide(index) {
 function exerciseGuideCard(exercise, index) {
   const guide = G[index];
   const noJump = index === 0 && getPurposePlan()?.noJumps;
-  const title = workoutExercise(index)[0];
+  const title = noJump ? 'Polichinelo sem salto' : BASE[index][0];
   const demonstration = noJump
     ? `<p class="beginner">Dê um passo para a direita e junte os pés. Repita para a esquerda, mantendo sempre um pé no chão.</p>
        <details><summary>Comparar com a versão com salto</summary>${art(index)}</details>`
