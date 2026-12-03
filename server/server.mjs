@@ -15,6 +15,8 @@ const cfg = {
   appleClientId: env.APPLE_CLIENT_ID || '', // Services ID da Apple
   appleRedirect: env.APPLE_REDIRECT_URI || '',
   sms: !!(env.TWILIO_SID && env.TWILIO_TOKEN && env.TWILIO_FROM),
+  mail: !!(env.RESEND_API_KEY && env.MAIL_FROM),
+  appUrl: (env.APP_URL || `http://localhost:${PORT}`).replace(/\/$/, ''),
 };
 
 const db = new DatabaseSync(env.DB_PATH || path.join(ROOT, 'server', 'calis30.db'));
@@ -25,7 +27,12 @@ CREATE TABLE IF NOT EXISTS identities(provider TEXT NOT NULL, subject TEXT NOT N
   PRIMARY KEY(provider, subject));
 CREATE TABLE IF NOT EXISTS sessions(token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   expires_at INTEGER NOT NULL);
-CREATE TABLE IF NOT EXISTS otp(phone TEXT PRIMARY KEY, code_hash TEXT NOT NULL, expires_at INTEGER NOT NULL, tries INTEGER NOT NULL DEFAULT 0);`);
+CREATE TABLE IF NOT EXISTS otp(phone TEXT PRIMARY KEY, code_hash TEXT NOT NULL, expires_at INTEGER NOT NULL, tries INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS resets(token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, expires_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS backups(user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, data TEXT NOT NULL, updated_at INTEGER NOT NULL);`);
+// Limpa sessões e códigos vencidos ao subir e a cada hora.
+const sweep = () => { const t = Date.now(); for (const q of ['DELETE FROM sessions WHERE expires_at<?', 'DELETE FROM otp WHERE expires_at<?', 'DELETE FROM resets WHERE expires_at<?']) db.prepare(q).run(t); };
+sweep(); setInterval(sweep, 3600e3).unref();
 
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
 const now = () => Date.now();
@@ -48,6 +55,14 @@ function newSession(res, userId) {
   const token = crypto.randomBytes(32).toString('base64url');
   db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(sha(token), userId, now() + 30 * DAY);
   res.setHeader('Set-Cookie', `c30s=${token}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${30 * 86400}${SECURE ? '; Secure' : ''}`);
+}
+async function sendMail(to, subject, text) {
+  if (!cfg.mail) { console.log(`[E-mail de desenvolvimento] para ${to}: ${subject}\n${text}`); return; }
+  const r = await fetch('https://api.resend.com/emails', {
+    method: 'POST', headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: env.MAIL_FROM, to, subject, text }),
+  });
+  if (!r.ok) throw new Error('mail');
 }
 function currentUser(req) {
   const m = /(?:^|;\s*)c30s=([\w-]+)/.exec(req.headers.cookie || ''); if (!m) return null;
@@ -97,7 +112,7 @@ async function sendSms(to, text) {
 }
 
 const routes = {
-  'GET /api/config': () => [200, { google: cfg.googleClientId, apple: cfg.appleClientId ? { clientId: cfg.appleClientId, redirectURI: cfg.appleRedirect } : null, smsDev: !cfg.sms }],
+  'GET /api/config': () => [200, { google: cfg.googleClientId, apple: cfg.appleClientId ? { clientId: cfg.appleClientId, redirectURI: cfg.appleRedirect } : null, smsDev: !cfg.sms, mailDev: !cfg.mail }],
   'GET /api/me': (b, req) => [200, { user: currentUser(req) }],
   'POST /api/logout': (b, req, res) => {
     const m = /(?:^|;\s*)c30s=([\w-]+)/.exec(req.headers.cookie || ''); if (m) db.prepare('DELETE FROM sessions WHERE token_hash=?').run(sha(m[1]));
@@ -113,9 +128,54 @@ const routes = {
     newSession(res, id); return [201, { ok: true }];
   },
   'POST /api/email/login': (b, req, res) => {
-    const u = db.prepare('SELECT id,password_hash FROM users WHERE email=?').get(normEmail(b.email));
+    const email = normEmail(b.email);
+    if (limited('login:' + email, 8, 15 * 60e3)) return [429, { error: 'Muitas tentativas com esse e-mail. Espere 15 minutos ou troque a senha.' }];
+    const u = db.prepare('SELECT id,password_hash FROM users WHERE email=?').get(email);
     if (!u || !checkPassword(String(b.password || ''), u.password_hash)) return [401, { error: 'E-mail ou senha incorretos.' }];
     newSession(res, u.id); return [200, { ok: true }];
+  },
+  // Esqueci a senha: sempre responde igual, para não revelar quais e-mails têm conta.
+  'POST /api/email/forgot': async (b, req) => {
+    const email = normEmail(b.email); if (!validEmail(email)) return [400, { error: 'E-mail inválido.' }];
+    if (limited('forgot:' + email, 3, 60 * 60e3) || limited('forgotip:' + req.socket.remoteAddress, 10, 60 * 60e3)) return [429, { error: 'Muitos pedidos. Tente de novo mais tarde.' }];
+    const u = db.prepare('SELECT id FROM users WHERE email=?').get(email);
+    if (u) {
+      const token = crypto.randomBytes(32).toString('base64url');
+      db.prepare('DELETE FROM resets WHERE user_id=?').run(u.id);
+      db.prepare('INSERT INTO resets VALUES(?,?,?)').run(sha(token), u.id, now() + 60 * 60e3);
+      await sendMail(email, 'Calis30: troca de senha', `Para criar uma senha nova, abra este link (vale por 1 hora):\n${cfg.appUrl}/#reset=${token}\n\nSe não foi você, ignore este e-mail.`);
+    }
+    return [200, { ok: true }];
+  },
+  'POST /api/email/reset': (b, req, res) => {
+    const pw = String(b.password || ''); if (pw.length < 8 || pw.length > 200) return [400, { error: 'A senha precisa ter pelo menos 8 caracteres.' }];
+    const r = db.prepare('SELECT user_id FROM resets WHERE token_hash=? AND expires_at>?').get(sha(String(b.token || '')), now());
+    if (!r) return [400, { error: 'Link vencido ou já usado. Peça outro.' }];
+    db.prepare('UPDATE users SET password_hash=? WHERE id=?').run(hashPassword(pw), r.user_id);
+    db.prepare('DELETE FROM resets WHERE user_id=?').run(r.user_id);
+    db.prepare('DELETE FROM sessions WHERE user_id=?').run(r.user_id); // derruba sessões antigas
+    newSession(res, r.user_id); return [200, { ok: true }];
+  },
+  'POST /api/me/name': (b, req) => {
+    const u = currentUser(req); if (!u) return [401, { error: 'Entre de novo.' }];
+    db.prepare('UPDATE users SET name=? WHERE id=?').run(String(b.name || '').trim().slice(0, 40), u.id); return [200, { ok: true }];
+  },
+  'POST /api/me/delete': (b, req, res) => {
+    const u = currentUser(req); if (!u) return [401, { error: 'Entre de novo.' }];
+    db.prepare('DELETE FROM users WHERE id=?').run(u.id);
+    res.setHeader('Set-Cookie', 'c30s=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0'); return [200, { ok: true }];
+  },
+  // Cópia dos treinos e do perfil na conta, para trocar de aparelho sem perder nada.
+  'GET /api/backup': (b, req) => {
+    const u = currentUser(req); if (!u) return [401, { error: 'Entre de novo.' }];
+    const r = db.prepare('SELECT data,updated_at FROM backups WHERE user_id=?').get(u.id);
+    return [200, r ? { data: JSON.parse(r.data), updatedAt: r.updated_at } : { data: null }];
+  },
+  'POST /api/backup': (b, req) => {
+    const u = currentUser(req); if (!u) return [401, { error: 'Entre de novo.' }];
+    const data = JSON.stringify(b.data ?? null); if (data.length > 9e5) return [413, { error: 'Cópia grande demais.' }];
+    const t = now(); db.prepare('INSERT INTO backups VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET data=excluded.data, updated_at=excluded.updated_at').run(u.id, data, t);
+    return [200, { ok: true, updatedAt: t }];
   },
   'POST /api/phone/start': async (b, req) => {
     const phone = normPhone(b.phone); if (!phone) return [400, { error: 'Número inválido. Use DDD + número.' }];
@@ -168,9 +228,9 @@ http.createServer(async (req, res) => {
     if (req.method === 'POST') {
       if (!String(req.headers['content-type']).startsWith('application/json')) return send(415, { error: 'JSON esperado.' });
       if (limited('ip:' + req.socket.remoteAddress, 30, 60e3)) return send(429, { error: 'Muitas tentativas. Espere um minuto.' });
-      let raw = ''; for await (const c of req) { raw += c; if (raw.length > 2e4) return send(413, { error: 'Pedido grande demais.' }); }
+      let raw = ''; for await (const c of req) { raw += c; if (raw.length > 1e6) return send(413, { error: 'Pedido grande demais.' }); }
       body = JSON.parse(raw || '{}');
     }
     const [code, obj] = await fn(body, req, res); send(code, obj);
   } catch (e) { console.error(key, e.message); send(400, { error: 'Não foi possível entrar. Tente de novo.' }); }
-}).listen(PORT, () => console.log(`Calis30 em http://localhost:${PORT} (SMS ${cfg.sms ? 'Twilio' : 'de desenvolvimento: código aparece aqui no terminal'})`));
+}).listen(PORT, () => console.log(`Calis30 em http://localhost:${PORT} (SMS ${cfg.sms ? 'Twilio' : 'de desenvolvimento'}, e-mail ${cfg.mail ? 'Resend' : 'de desenvolvimento'}: sem as chaves, códigos e links aparecem aqui no terminal)`));
